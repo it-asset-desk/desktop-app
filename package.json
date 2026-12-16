@@ -35,11 +35,15 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "portable",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },
@@ -54,6 +58,8 @@
     }
   },
   "dependencies": {
+    "@fontsource/cairo": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@types/jsbarcode": "^3.11.4",
     "clsx": "^2.1.1",
     "jsbarcode": "^3.12.3",
