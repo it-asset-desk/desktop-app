@@ -8,7 +8,9 @@ import { PrintResult } from '../types';
 const execFileAsync = util.promisify(execFile);
 
 /**
- * Send raw ZPL string to Zebra printer using dedicated Win32 Spooler script
+ * Send raw ZPL string to a Zebra printer.
+ * - Linux / macOS: uses CUPS `lp -d <printerName> -o raw <file>`
+ * - Windows: uses the dedicated Win32 Spooler PowerShell script
  */
 export async function printZPLRaw(printerName: string, zplContent: string): Promise<PrintResult> {
   if (!printerName) {
@@ -19,6 +21,18 @@ export async function printZPLRaw(printerName: string, zplContent: string): Prom
 
   try {
     fs.writeFileSync(tempFile, zplContent, { encoding: 'ascii' });
+
+    if (process.platform === 'linux' || process.platform === 'darwin') {
+      const { stderr } = await execFileAsync('lp', ['-d', printerName, '-o', 'raw', tempFile]);
+      try {
+        fs.unlinkSync(tempFile);
+      } catch {}
+
+      if (stderr && stderr.toLowerCase().includes('error')) {
+        return { success: false, message: stderr.trim() };
+      }
+      return { success: true };
+    }
 
     const candidatePaths = [
       path.join(process.resourcesPath || '', 'scripts', 'print-raw.ps1'),

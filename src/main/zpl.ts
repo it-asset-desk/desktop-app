@@ -26,6 +26,10 @@ async function renderArabicGraphic(options: {
   fontSize?: number;
   align?: 'Center' | 'Right' | 'Left';
 }): Promise<string> {
+  if (process.platform !== 'win32') {
+    return '';
+  }
+
   const candidatePaths = [
     path.join(process.resourcesPath || '', 'scripts', 'render-arabic-zpl.ps1'),
     path.resolve(__dirname, '../scripts/render-arabic-zpl.ps1'),
