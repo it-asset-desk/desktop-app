@@ -225,7 +225,7 @@ const MainAppContent: React.FC = () => {
               </div>
               <div className="leading-tight">
                 <h1 className="font-bold text-sm text-[#F5EFE6] whitespace-nowrap">
-                  منظومة الأصول والصيانة
+                  إدارة وملصقات صيانة الأجهزة
                 </h1>
               </div>
             </div>

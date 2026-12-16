@@ -159,7 +159,7 @@ export const LoginScreen: React.FC<Props> = ({ onLogin, isDark = false, onToggle
           <div className="w-7 h-7 rounded bg-white p-1 flex items-center justify-center overflow-hidden">
             <img src={appLogo} alt="شعار النظام" className="w-full h-full object-contain" />
           </div>
-          <span className="font-bold text-sm">منظومة الأصول والصيانة</span>
+          <span className="font-bold text-sm">إدارة وملصقات صيانة الأجهزة</span>
         </div>
 
         {onToggleTheme && (
