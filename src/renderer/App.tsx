@@ -10,30 +10,29 @@ import { LoginScreen } from './components/LoginScreen';
 import { AlertProvider, useAlert } from './components/common/AlertContext';
 import { LoadingProvider, useLoading, StartupSplashScreen } from './components/common/LoadingOverlay';
 import { ServerLogsModal } from './components/common/ServerLogsModal';
-import { 
-  PlusCircle, 
-  History, 
-  Settings, 
-  Tag, 
-  ShieldCheck, 
-  Shield, 
-  User, 
-  LogOut, 
-  Users, 
-  Wrench, 
-  BarChart3, 
-  Server, 
-  AlertTriangle, 
-  RefreshCw, 
+import { useThemeMode } from './utils/useThemeMode';
+import {
+  PlusCircle,
+  History,
+  Settings,
+  LogOut,
+  Users,
+  Wrench,
+  BarChart3,
+  AlertTriangle,
+  RefreshCw,
   Terminal,
-  Database
+  Database,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { renderLabelToCanvas, canvasToZPL } from './utils/labelCanvasRenderer';
 import appLogo from './assets/logo.png';
 
 const MainAppContent: React.FC = () => {
-  const { showError, showSuccess, showWarning, showInfo } = useAlert();
+  const { showError, showSuccess } = useAlert();
   const { showLoading, hideLoading } = useLoading();
+  const { isDark, toggleTheme } = useThemeMode();
 
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(() => {
     try {
@@ -55,9 +54,9 @@ const MainAppContent: React.FC = () => {
     technicianName: '',
   });
 
-  const [serverStatus, setServerStatus] = useState<{ connected: boolean; url: string; message?: string }>({ 
-    connected: false, 
-    url: '' 
+  const [serverStatus, setServerStatus] = useState<{ connected: boolean; url: string; message?: string }>({
+    connected: false,
+    url: '',
   });
   const [initialLoading, setInitialLoading] = useState(true);
   const [checkingConnection, setCheckingConnection] = useState(false);
@@ -105,7 +104,6 @@ const MainAppContent: React.FC = () => {
       setServerStatus({ connected: sStatus.connected, url: sStatus.url, message: sStatus.message });
 
       if (sStatus.connected) {
-        // Fetch devices only if server is connected
         try {
           const fetchedDevices = await window.api.getDevices();
           setDevices(fetchedDevices || []);
@@ -135,12 +133,10 @@ const MainAppContent: React.FC = () => {
     }
   }, [showError, showLoading, hideLoading]);
 
-  // Initial mount
   useEffect(() => {
     loadData(true);
   }, []);
 
-  // Periodic heartbeat every 25 seconds
   useEffect(() => {
     const timer = setInterval(() => {
       checkServerStatus(true);
@@ -175,16 +171,14 @@ const MainAppContent: React.FC = () => {
     setActiveTab('faults');
   };
 
-  // If initial load in progress, display modern startup splash
   if (initialLoading) {
     return <StartupSplashScreen statusText="جاري الاتصال بقاعدة بيانات السيرفر المركزي..." />;
   }
 
-  // If user is not logged in, display the Login screen
   if (!currentUser) {
     return (
       <>
-        <LoginScreen onLogin={handleLogin} />
+        <LoginScreen onLogin={handleLogin} isDark={isDark} onToggleTheme={toggleTheme} />
         <ServerLogsModal
           isOpen={showLogsModal}
           onClose={() => setShowLogsModal(false)}
@@ -197,184 +191,130 @@ const MainAppContent: React.FC = () => {
   const isAdmin = currentUser.role === 'admin';
   const effectiveTechName = settings.technicianName || currentUser.name;
 
+  const navItems: Array<{
+    key: 'faults' | 'new' | 'history' | 'reports' | 'settings' | 'users';
+    label: string;
+    icon: React.ReactNode;
+    adminOnly?: boolean;
+  }> = [
+    { key: 'faults', label: 'تذاكر الأعطال', icon: <Wrench size={14} /> },
+    { key: 'new', label: 'جهاز جديد', icon: <PlusCircle size={14} /> },
+    { key: 'history', label: `سجل الأجهزة (${devices.length})`, icon: <History size={14} /> },
+    { key: 'reports', label: 'تقارير العهدة', icon: <BarChart3 size={14} /> },
+    { key: 'settings', label: 'الإعدادات', icon: <Settings size={14} />, adminOnly: true },
+    { key: 'users', label: 'المستخدمين', icon: <Users size={14} />, adminOnly: true },
+  ];
+
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col font-sans" dir="rtl">
-      {/* Top Navbar */}
-      <header className="bg-slate-900/95 border-b border-slate-800 px-3 sm:px-6 py-2.5 sticky top-0 z-50 backdrop-blur-md shadow-lg">
-        <div className="w-full flex flex-col gap-2.5">
-          
-          {/* Row 1: Brand & Logo (Right) + Server Status + User Controls (Left) */}
-          <div className="flex items-center justify-between w-full gap-3">
-            {/* Brand Logo & Title */}
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-white p-1 flex items-center justify-center shadow-md shadow-emerald-900/30 shrink-0 border border-emerald-500/30 overflow-hidden">
+      {/* Warm Espresso Top Bar */}
+      <header
+        className="sticky top-0 z-50 border-b px-4 sm:px-7 py-2.5"
+        style={{
+          backgroundColor: 'var(--topbar-bg)',
+          color: 'var(--topbar-fg)',
+          borderColor: 'var(--topbar-border)',
+        }}
+      >
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          {/* Brand + Inline Navigation */}
+          <div className="flex items-center gap-5 min-w-0 flex-wrap">
+            <div className="flex items-center gap-2.5 shrink-0">
+              <div className="w-8 h-8 rounded bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
                 <img src={appLogo} alt="شعار النظام" className="w-full h-full object-contain" />
               </div>
-              <div className="flex items-center gap-2 truncate">
-                <h1 className="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">
-                  إدارة وملصقات صيانة الأجهزة
+              <div className="leading-tight">
+                <h1 className="font-bold text-sm text-[#F5EFE6] whitespace-nowrap">
+                  منظومة الأصول والصيانة
                 </h1>
-                <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hidden md:inline-block shrink-0">
-                  Zebra 50×28mm
-                </span>
-
-                {/* Server Status Pill (Clickable -> Opens Server Logs Modal) */}
-                <button
-                  onClick={() => setShowLogsModal(true)}
-                  title={
-                    serverStatus.connected 
-                      ? `متصل بالسيرفر المركزي: ${serverStatus.url}\n(اضغط لعرض سجل التشخيص)` 
-                      : `فشل الاتصال بالسيرفر المركزي: ${serverStatus.url}\n(اضغط لعرض تفاصيل الخطأ في السجل)`
-                  }
-                  className={`text-[10px] font-mono font-bold px-2.5 py-1 rounded-full border flex items-center gap-1.5 transition-all cursor-pointer shrink-0 shadow-sm ${
-                    serverStatus.connected
-                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25'
-                      : 'bg-rose-500/15 text-rose-300 border-rose-500/40 hover:bg-rose-500/25 animate-pulse'
-                  }`}
-                >
-                  <span className={`w-2 h-2 rounded-full ${serverStatus.connected ? 'bg-emerald-400 shadow-[0_0_8px_#10b981]' : 'bg-rose-500 shadow-[0_0_8px_#f43f5e]'}`} />
-                  <span>{serverStatus.connected ? 'سيرفر متصل 🟢' : 'السيرفر غير متصل 🔴'}</span>
-                  <Terminal size={11} className="opacity-70" />
-                </button>
               </div>
             </div>
 
-            {/* User Profile & Logout */}
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="flex items-center gap-2 bg-slate-800/90 border border-slate-700/80 rounded-xl px-2.5 py-1">
-                <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${
-                  isAdmin ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30'
-                }`}>
-                  {isAdmin ? <Shield size={12} /> : <User size={12} />}
-                </div>
-                <div className="text-right">
-                  <div className="text-xs font-bold text-white flex items-center gap-1">
-                    <span>{currentUser.name}</span>
-                    <span className={`text-[9px] px-1 rounded border font-semibold ${
-                      isAdmin ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
-                    }`}>
-                      {isAdmin ? 'مدير' : 'فني'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                onClick={handleLogout}
-                title="تسجيل الخروج"
-                className="p-1.5 sm:px-2.5 sm:py-1 bg-slate-800 hover:bg-red-500/20 hover:text-red-400 text-slate-400 border border-slate-700 rounded-xl transition-colors flex items-center gap-1 text-xs font-semibold cursor-pointer"
-              >
-                <LogOut size={13} />
-                <span className="hidden sm:inline">خروج</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Row 2: Navigation Tabs */}
-          <div className="w-full flex items-center justify-start sm:justify-center overflow-x-auto no-scrollbar py-0.5">
-            <nav className="inline-flex items-center gap-1.5 bg-slate-800/95 p-1 rounded-xl border border-slate-700/80 shadow-inner shrink-0">
-              <button
-                onClick={() => setActiveTab('faults')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                  activeTab === 'faults'
-                    ? 'bg-amber-600 text-white shadow-md shadow-amber-900/30'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
-                }`}
-              >
-                <Wrench size={14} />
-                <span>تسجيل عطل</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setPrefilledSerial('');
-                  setActiveTab('new');
-                }}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                  activeTab === 'new'
-                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-900/30'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
-                }`}
-              >
-                <PlusCircle size={14} />
-                <span>جهاز جديد</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('history')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                  activeTab === 'history'
-                    ? 'bg-cyan-600 text-white shadow-md shadow-cyan-900/30'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
-                }`}
-              >
-                <History size={14} />
-                <span>سجل الأجهزة ({devices.length})</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('reports')}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                  activeTab === 'reports'
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-900/30'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
-                }`}
-              >
-                <BarChart3 size={14} />
-                <span>تقارير العهدة</span>
-              </button>
-
-              {isAdmin && (
-                <>
-                  <button
-                    onClick={() => setActiveTab('settings')}
-                    className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                      activeTab === 'settings'
-                        ? 'bg-purple-600 text-white shadow-md shadow-purple-900/30'
-                        : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
-                    }`}
-                  >
-                    <Settings size={14} />
-                    <span>الإعدادات</span>
-                  </button>
-
-                  <button
-                    onClick={() => setActiveTab('users')}
-                    className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                      activeTab === 'users'
-                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-900/30'
-                        : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
-                    }`}
-                  >
-                    <Users size={14} />
-                    <span>المستخدمين</span>
-                  </button>
-                </>
-              )}
+            <nav className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+              {navItems
+                .filter(item => !item.adminOnly || isAdmin)
+                .map(item => {
+                  const active = activeTab === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      onClick={() => {
+                        if (item.key === 'new') setPrefilledSerial('');
+                        setActiveTab(item.key);
+                      }}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                        active
+                          ? 'bg-emerald-600 text-white'
+                          : 'text-[#C9BEB2] hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
             </nav>
           </div>
 
+          {/* Right Controls: Server Status + Theme Toggle + User + Logout */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              onClick={() => setShowLogsModal(true)}
+              title={
+                serverStatus.connected
+                  ? `متصل بالسيرفر المركزي: ${serverStatus.url} (عرض السجل)`
+                  : `غير متصل بالسيرفر: ${serverStatus.url} (عرض السجل)`
+              }
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded border border-white/15 hover:bg-white/10 text-[11px] font-mono text-[#E5DDD3] transition-colors cursor-pointer"
+            >
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  serverStatus.connected ? 'bg-[#52B788]' : 'bg-[#EF4444]'
+                }`}
+              />
+              <span className="hidden md:inline">
+                {serverStatus.connected ? 'متصل' : 'غير متصل'}
+              </span>
+              <Terminal size={11} className="opacity-70" />
+            </button>
+
+            <button
+              onClick={toggleTheme}
+              title={isDark ? 'التبديل للوضع الفاتح' : 'التبديل للوضع الداكن'}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded border border-white/15 hover:bg-white/10 text-xs font-medium text-[#E5DDD3] transition-colors cursor-pointer"
+            >
+              {isDark ? <Sun size={13} /> : <Moon size={13} />}
+              <span className="hidden sm:inline">{isDark ? 'فاتح' : 'داكن'}</span>
+            </button>
+
+            <span className="text-xs text-[#C9BEB2] hidden lg:inline px-1">
+              {currentUser.name} ({isAdmin ? 'مدير' : 'فني'})
+            </span>
+
+            <button
+              onClick={handleLogout}
+              title="تسجيل الخروج"
+              className="px-2.5 py-1 rounded border border-white/15 hover:bg-red-700/80 hover:border-red-700 text-[#E5DDD3] hover:text-white transition-colors flex items-center gap-1 text-xs font-medium cursor-pointer"
+            >
+              <LogOut size={13} />
+              <span className="hidden sm:inline">خروج</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Prominent Sticky Warning Banner when Server is Disconnected */}
+      {/* Clean Disconnected Server Notice */}
       {!serverStatus.connected && (
-        <div className="bg-gradient-to-r from-rose-950/90 via-slate-900/95 to-rose-950/90 border-b border-rose-800/80 px-4 py-3 shadow-lg shadow-rose-950/30">
+        <div className="bg-[#7F1D1D] text-[#FEF2F2] border-b border-[#991B1B] px-4 py-2.5">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-right">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center shrink-0">
-                <AlertTriangle size={18} className="animate-pulse" />
-              </div>
-              <div>
-                <h4 className="text-xs sm:text-sm font-extrabold text-white flex items-center gap-2">
-                  <span>تنبيه: لا يوجد اتصال بخادم قاعدة البيانات المركزي</span>
-                  <span className="font-mono text-[11px] text-rose-300" dir="ltr">
-                    ({serverStatus.url || 'http://128.16.7.75:5000'})
-                  </span>
-                </h4>
-                <p className="text-[11px] text-rose-200/80 mt-0.5">
-                  تم حظر حفظ البيانات محلياً لحماية التناسق. لن تتمكن من إضافة أجهزة أو تذاكر حتى استعادة الاتصال بالسيرفر.
-                </p>
+            <div className="flex items-center gap-2.5">
+              <AlertTriangle size={16} className="shrink-0" />
+              <div className="text-xs">
+                <strong className="font-bold">لا يوجد اتصال بخادم قاعدة البيانات المركزي</strong>{' '}
+                <span className="font-mono opacity-85" dir="ltr">
+                  ({serverStatus.url || 'http://128.16.7.75:5000'})
+                </span>
+                <span className="hidden md:inline opacity-90"> — تم إيقاف الحفظ المحلي لحماية تناسق البيانات.</span>
               </div>
             </div>
 
@@ -382,26 +322,26 @@ const MainAppContent: React.FC = () => {
               <button
                 onClick={handleManualReconnect}
                 disabled={checkingConnection}
-                className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md transition-all active:scale-95 disabled:opacity-50"
+                className="px-3 py-1 rounded bg-white text-[#7F1D1D] hover:bg-[#FEE2E2] font-bold text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50"
               >
-                <RefreshCw size={13} className={checkingConnection ? 'animate-spin' : ''} />
-                <span>إعادة المحاولة ⚡</span>
+                <RefreshCw size={12} className={checkingConnection ? 'animate-spin' : ''} />
+                <span>إعادة المحاولة</span>
               </button>
 
               <button
                 onClick={() => setShowLogsModal(true)}
-                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                className="px-3 py-1 rounded border border-white/30 hover:bg-white/10 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
               >
-                <Terminal size={13} className="text-rose-400" />
-                <span>سجل الأخطاء (Logging)</span>
+                <Terminal size={12} />
+                <span>سجل الأخطاء</span>
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Main Body */}
-      <main className="flex-1 p-6 max-w-7xl mx-auto w-full">
+      {/* Main Workspace */}
+      <main className="flex-1 p-5 sm:p-7 max-w-7xl mx-auto w-full">
         {activeTab === 'faults' && (
           <FaultsTab
             devices={devices}
@@ -468,22 +408,21 @@ const MainAppContent: React.FC = () => {
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800/80 px-6 py-3 text-center text-[11px] text-slate-500 flex items-center justify-between">
+      {/* Quiet Bottom Status Strip */}
+      <footer className="border-t border-slate-700 px-6 py-2.5 text-xs text-slate-500 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Database size={14} className={serverStatus.connected ? 'text-emerald-500' : 'text-rose-500'} />
+          <Database size={13} className={serverStatus.connected ? 'text-emerald-600' : 'text-rose-600'} />
           <span>
             {serverStatus.connected
-              ? `متصل بقاعدة البيانات المركزية (${serverStatus.url}) - لا توجد بيانات محلية`
-              : 'خادم قاعدة البيانات المركزي غير متصل - تم إيقاف الحفظ المحلي'}
+              ? `السيرفر المركزي متصل (${serverStatus.url})`
+              : 'السيرفر المركزي غير متصل'}
           </span>
         </div>
         <div>
-          طابعة مجهزة: <span className="text-slate-300 font-mono">{settings.printerName || 'لم تحدد طابعة بعد'}</span>
+          الطابعة: <span className="text-slate-300 font-mono">{settings.printerName || 'غير محددة'}</span>
         </div>
       </footer>
 
-      {/* Diagnostic Logs Modal */}
       <ServerLogsModal
         isOpen={showLogsModal}
         onClose={() => setShowLogsModal(false)}

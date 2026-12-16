@@ -5,23 +5,26 @@ import appLogo from '../assets/logo.png';
 import { useAlert } from './common/AlertContext';
 import { useLoading } from './common/LoadingOverlay';
 import { ServerLogsModal } from './common/ServerLogsModal';
-import { 
-  Lock, 
-  User, 
-  AlertCircle, 
-  LogIn, 
-  Server, 
-  RefreshCw, 
-  CheckCircle2, 
-  Terminal, 
-  Database 
+import {
+  Lock,
+  User,
+  AlertCircle,
+  LogIn,
+  Server,
+  RefreshCw,
+  CheckCircle2,
+  Terminal,
+  Sun,
+  Moon,
 } from 'lucide-react';
 
 interface Props {
   onLogin: (user: UserAccount) => void;
+  isDark?: boolean;
+  onToggleTheme?: () => void;
 }
 
-export const LoginScreen: React.FC<Props> = ({ onLogin }) => {
+export const LoginScreen: React.FC<Props> = ({ onLogin, isDark = false, onToggleTheme }) => {
   const { showError, showSuccess } = useAlert();
   const { showLoading, hideLoading } = useLoading();
 
@@ -30,7 +33,6 @@ export const LoginScreen: React.FC<Props> = ({ onLogin }) => {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Server configuration states
   const [showServerConfig, setShowServerConfig] = useState(false);
   const [serverUrlInput, setServerUrlInput] = useState('');
   const [testingServer, setTestingServer] = useState(false);
@@ -39,7 +41,6 @@ export const LoginScreen: React.FC<Props> = ({ onLogin }) => {
   const [activeServerUrl, setActiveServerUrl] = useState('');
   const [showLogsModal, setShowLogsModal] = useState(false);
 
-  // Check initial server connection on mount
   useEffect(() => {
     const checkServer = async () => {
       try {
@@ -80,7 +81,6 @@ export const LoginScreen: React.FC<Props> = ({ onLogin }) => {
         setServerConnected(true);
         setActiveServerUrl(url);
 
-        // Save server URL in app settings
         const currentSettings: AppSettings = await window.api.getSettings();
         await window.api.saveSettings({
           ...currentSettings,
@@ -145,183 +145,195 @@ export const LoginScreen: React.FC<Props> = ({ onLogin }) => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4" dir="rtl">
-      {/* Background ambient lighting */}
-      <div className="absolute inset-0 bg-gradient-to-tr from-emerald-950/20 via-slate-950 to-cyan-950/20 pointer-events-none" />
-
-      <div className="relative w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-3xl p-8 shadow-2xl backdrop-blur-xl">
-        {/* App Logo & Header */}
-        <div className="flex flex-col items-center text-center mb-6">
-          <div className="w-16 h-16 rounded-2xl bg-white p-2.5 flex items-center justify-center shadow-xl shadow-emerald-900/40 mb-4 border border-emerald-500/30 overflow-hidden">
+    <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col" dir="rtl">
+      {/* Minimal Top Bar */}
+      <header
+        className="px-6 py-3 flex items-center justify-between border-b"
+        style={{
+          backgroundColor: 'var(--topbar-bg)',
+          color: 'var(--topbar-fg)',
+          borderColor: 'var(--topbar-border)',
+        }}
+      >
+        <div className="flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded bg-white p-1 flex items-center justify-center overflow-hidden">
             <img src={appLogo} alt="شعار النظام" className="w-full h-full object-contain" />
           </div>
-          <h1 className="text-xl font-extrabold text-white tracking-tight">
-            منظومة إدارة وملصقات صيانة الأجهزة
-          </h1>
-          <p className="text-xs text-slate-400 mt-1.5 flex items-center justify-center gap-1.5">
-            <Database size={13} className="text-emerald-400" />
-            <span>قاعدة البيانات المركزية - ورشة النظم</span>
-          </p>
+          <span className="font-bold text-sm">منظومة الأصول والصيانة</span>
         </div>
 
-        {/* Central Server Connection Banner */}
-        <div className="mb-6 p-3 rounded-2xl bg-slate-950/80 border border-slate-800 transition-all">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs">
-              <span
-                className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                  serverConnected
-                    ? 'bg-emerald-400 shadow-[0_0_8px_#10b981]'
-                    : 'bg-rose-500 shadow-[0_0_8px_#f43f5e] animate-pulse'
-                }`}
-              />
-              <div className="text-right">
-                <span className="font-semibold text-slate-200 block text-xs">
-                  {serverConnected ? 'السيرفر المركزي متصل 🟢' : 'السيرفر المركزي غير متصل 🔴'}
-                </span>
-                {activeServerUrl && (
-                  <span className="text-[10px] text-slate-400 font-mono block" dir="ltr">
-                    {activeServerUrl}
-                  </span>
-                )}
-              </div>
-            </div>
+        {onToggleTheme && (
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded border border-white/15 hover:bg-white/10 text-xs text-[#E5DDD3] cursor-pointer"
+          >
+            {isDark ? <Sun size={13} /> : <Moon size={13} />}
+            <span>{isDark ? 'الوضع الفاتح' : 'الوضع الداكن'}</span>
+          </button>
+        )}
+      </header>
 
-            <div className="flex items-center gap-1.5">
-              {!serverConnected && (
-                <button
-                  type="button"
-                  onClick={() => setShowLogsModal(true)}
-                  className="text-[10px] bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-bold px-2 py-1.5 rounded-lg flex items-center gap-1 border border-rose-500/20 transition-colors"
-                  title="عرض سجل الأخطاء"
-                >
-                  <Terminal size={11} />
-                  <span>السجل</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setShowServerConfig(!showServerConfig)}
-                className="text-[11px] bg-slate-800 hover:bg-slate-700 text-cyan-400 hover:text-cyan-300 font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer border border-slate-700 transition-colors"
-              >
-                <Server size={12} />
-                <span>{showServerConfig ? 'إغلاق' : 'ضبط السيرفر ⚙️'}</span>
-              </button>
-            </div>
+      <div className="flex-1 flex items-center justify-center p-6">
+        <div className="w-full max-w-md bg-slate-800 border border-slate-700 rounded-md p-7">
+          <div className="mb-6 pb-4 border-b border-slate-700">
+            <h1 className="text-xl font-extrabold text-slate-100">تسجيل الدخول</h1>
+            <p className="text-xs text-slate-400 mt-1">
+              قاعدة البيانات المركزية — إدارة وملصقات صيانة الأجهزة
+            </p>
           </div>
 
-          {/* Expandable Server Config Panel */}
-          {showServerConfig && (
-            <div className="mt-3 pt-3 border-t border-slate-800 space-y-2.5 text-right">
-              <div>
-                <label className="block text-[11px] text-slate-300 font-semibold mb-1">
-                  عنوان السيرفر على الشبكة (IP / URL):
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    dir="ltr"
-                    placeholder="مثال: http://128.16.7.75:5000"
-                    value={serverUrlInput}
-                    onChange={e => setServerUrlInput(e.target.value)}
-                    className="flex-1 bg-slate-900 border border-slate-700 focus:border-cyan-500 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none placeholder:text-slate-600"
-                  />
+          {/* Server Connection Row */}
+          <div className="mb-5 p-3 rounded border border-slate-700 bg-slate-900/60">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs">
+                <span
+                  className={`w-2 h-2 rounded-full shrink-0 ${
+                    serverConnected ? 'bg-emerald-600' : 'bg-rose-600'
+                  }`}
+                />
+                <div>
+                  <span className="font-semibold text-slate-200 block">
+                    {serverConnected ? 'السيرفر المركزي متصل' : 'السيرفر المركزي غير متصل'}
+                  </span>
+                  {activeServerUrl && (
+                    <span className="text-[11px] text-slate-400 font-mono block" dir="ltr">
+                      {activeServerUrl}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                {!serverConnected && (
                   <button
                     type="button"
-                    onClick={handleTestAndSaveServer}
-                    disabled={testingServer}
-                    className="bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors shadow shadow-cyan-900/40"
+                    onClick={() => setShowLogsModal(true)}
+                    className="text-[11px] px-2 py-1 rounded border border-slate-600 text-slate-300 hover:bg-slate-700 flex items-center gap-1 cursor-pointer"
                   >
-                    <RefreshCw size={12} className={testingServer ? 'animate-spin' : ''} />
-                    <span>اتصال وحفظ</span>
+                    <Terminal size={11} />
+                    <span>السجل</span>
                   </button>
-                </div>
-              </div>
+                )}
 
-              {serverFeedback && (
-                <div
-                  className={`p-2 rounded-lg text-[11px] flex items-center gap-2 ${
-                    serverFeedback.success
-                      ? 'bg-emerald-950/60 border border-emerald-800 text-emerald-300'
-                      : 'bg-rose-950/60 border border-rose-800 text-rose-300'
-                  }`}
+                <button
+                  type="button"
+                  onClick={() => setShowServerConfig(!showServerConfig)}
+                  className="text-[11px] px-2.5 py-1 rounded border border-slate-600 text-slate-200 hover:bg-slate-700 font-semibold flex items-center gap-1 cursor-pointer"
                 >
-                  {serverFeedback.success ? (
-                    <CheckCircle2 size={13} className="shrink-0" />
-                  ) : (
-                    <AlertCircle size={13} className="shrink-0" />
-                  )}
-                  <span>{serverFeedback.message}</span>
-                </div>
-              )}
+                  <Server size={12} />
+                  <span>{showServerConfig ? 'إغلاق' : 'ضبط السيرفر'}</span>
+                </button>
+              </div>
+            </div>
 
-              <p className="text-[10px] text-slate-400">
-                💡 البرنامج يعمل حصرياً على قاعدة بيانات السيرفر المركزي. تأكد من إدخال عنوان الـ IP الصحيح (مثال: http://128.16.7.75:5000).
-              </p>
+            {showServerConfig && (
+              <div className="mt-3 pt-3 border-t border-slate-700 space-y-2.5">
+                <div>
+                  <label className="block text-[11px] text-slate-300 font-semibold mb-1">
+                    عنوان السيرفر على الشبكة (IP / URL):
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      dir="ltr"
+                      placeholder="http://128.16.7.75:5000"
+                      value={serverUrlInput}
+                      onChange={e => setServerUrlInput(e.target.value)}
+                      className="flex-1 bg-slate-800 border border-slate-600 focus:border-emerald-600 rounded px-2.5 py-1.5 text-xs text-slate-100 font-mono focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleTestAndSaveServer}
+                      disabled={testingServer}
+                      className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer"
+                    >
+                      <RefreshCw size={12} className={testingServer ? 'animate-spin' : ''} />
+                      <span>اتصال وحفظ</span>
+                    </button>
+                  </div>
+                </div>
+
+                {serverFeedback && (
+                  <div
+                    className={`p-2 rounded text-[11px] flex items-center gap-2 border ${
+                      serverFeedback.success
+                        ? 'bg-emerald-950 border-emerald-800 text-emerald-300'
+                        : 'bg-rose-950/20 border-rose-700 text-rose-500'
+                    }`}
+                  >
+                    {serverFeedback.success ? (
+                      <CheckCircle2 size={13} className="shrink-0" />
+                    ) : (
+                      <AlertCircle size={13} className="shrink-0" />
+                    )}
+                    <span>{serverFeedback.message}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {error && (
+            <div className="mb-5 p-3 rounded border border-rose-700/50 bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <AlertCircle size={15} className="shrink-0" />
+                <span>{error}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowLogsModal(true)}
+                className="text-[11px] underline shrink-0"
+              >
+                عرض السجل
+              </button>
             </div>
           )}
-        </div>
 
-        {error && (
-          <div className="mb-6 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2">
-              <AlertCircle size={16} className="shrink-0" />
-              <span>{error}</span>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
+                <User size={13} className="text-emerald-600" />
+                <span>اسم المستخدم</span>
+              </label>
+              <input
+                type="text"
+                autoFocus
+                dir="ltr"
+                placeholder="admin"
+                className="w-full h-10 bg-slate-900 border border-slate-600 rounded px-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-600 transition-colors"
+                value={username}
+                onChange={e => setUsername(e.target.value)}
+              />
             </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
+                <Lock size={13} className="text-emerald-600" />
+                <span>كلمة المرور</span>
+              </label>
+              <input
+                type="password"
+                dir="ltr"
+                placeholder="••••••••"
+                className="w-full h-10 bg-slate-900 border border-slate-600 rounded px-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-600 transition-colors"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+              />
+            </div>
+
             <button
-              onClick={() => setShowLogsModal(true)}
-              className="text-[11px] underline text-red-300 hover:text-white shrink-0"
+              type="submit"
+              disabled={loading}
+              className="w-full h-11 mt-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded flex items-center justify-center gap-2 transition-colors disabled:opacity-50 text-sm cursor-pointer"
             >
-              عرض السجل
+              <LogIn size={16} />
+              <span>{loading ? 'جارٍ تسجيل الدخول...' : 'تسجيل الدخول'}</span>
             </button>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
-              <User size={14} className="text-cyan-400" />
-              <span>اسم المستخدم</span>
-            </label>
-            <input
-              type="text"
-              autoFocus
-              dir="ltr"
-              placeholder="مثال: admin"
-              className="w-full h-11 bg-slate-950 border border-slate-800 rounded-xl px-3.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-colors"
-              value={username}
-              onChange={e => setUsername(e.target.value)}
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
-              <Lock size={14} className="text-cyan-400" />
-              <span>كلمة المرور</span>
-            </label>
-            <input
-              type="password"
-              dir="ltr"
-              placeholder="••••••••"
-              className="w-full h-11 bg-slate-950 border border-slate-800 rounded-xl px-3.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-colors"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full h-12 mt-6 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/50 transition-all active:scale-[0.99] disabled:opacity-50 text-sm cursor-pointer"
-          >
-            <LogIn size={18} />
-            <span>{loading ? 'جارٍ تسجيل الدخول...' : 'تسجيل الدخول'}</span>
-          </button>
-        </form>
+          </form>
+        </div>
       </div>
 
-      {/* Server Logs Modal */}
       <ServerLogsModal
         isOpen={showLogsModal}
         onClose={() => setShowLogsModal(false)}

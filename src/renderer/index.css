@@ -2,26 +2,124 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================
+   Warm Arabic + Forest Green Design System (Light & Dark)
+   ============================================================ */
+:root {
+  /* Warm Linen Light Surface & Espresso Ink */
+  --warm-950: 237 229 216; /* #EDE5D8 recessed sand */
+  --warm-900: 245 239 230; /* #F5EFE6 main canvas */
+  --warm-800: 251 248 243; /* #FBF8F3 raised paper */
+  --warm-700: 221 210 194; /* #DDD2C2 hairline border */
+  --warm-600: 196 180 159; /* #C4B49F input border */
+  --warm-500: 122 110 99;  /* #7A6E63 subtle text */
+  --warm-400: 95 84 75;    /* #5F544B muted text */
+  --warm-300: 61 53 46;    /* #3D352E secondary ink */
+  --warm-200: 42 36 31;    /* #2A241F primary ink */
+  --warm-100: 31 26 23;    /* #1F1A17 deep espresso ink */
+  --warm-50:  20 17 15;
+
+  /* Forest Green Accent (Light) */
+  --forest-950: 235 245 239;
+  --forest-900: 218 236 226;
+  --forest-800: 185 218 200;
+  --forest-700: 22 69 47;   /* #16452F hover */
+  --forest-600: 30 90 62;   /* #1E5A3E primary */
+  --forest-500: 36 107 73;  /* #246B49 */
+  --forest-400: 30 90 62;
+  --forest-300: 22 69 47;
+  --forest-200: 22 69 47;
+  --forest-100: 238 247 242;
+  --forest-50:  244 250 247;
+
+  --topbar-bg: #1F1A17;
+  --topbar-fg: #F5EFE6;
+  --topbar-muted: #C9BEB2;
+  --topbar-border: #332B26;
+  --accent: #1E5A3E;
+  --accent-hover: #16452F;
+}
+
+.dark {
+  /* Warm Espresso Dark Surface & Warm Off-White Ink */
+  --warm-950: 15 13 12;    /* #0F0D0C deepest espresso */
+  --warm-900: 22 20 18;    /* #161412 main dark canvas */
+  --warm-800: 31 28 25;    /* #1F1C19 raised surface */
+  --warm-700: 46 41 37;    /* #2E2925 hairline border */
+  --warm-600: 67 60 54;    /* #433C36 input border */
+  --warm-500: 140 130 120; /* #8C8278 subtle text */
+  --warm-400: 182 171 160; /* #B6ABA0 muted text */
+  --warm-300: 213 204 192; /* #D5CCC0 secondary ink */
+  --warm-200: 231 224 214; /* #E7E0D6 */
+  --warm-100: 239 233 224; /* #EFE9E0 warm off-white ink */
+  --warm-50:  248 245 240;
+
+  /* Forest Green Accent (Dark calibrated) */
+  --forest-950: 14 38 27;
+  --forest-900: 20 53 38;
+  --forest-800: 27 72 51;
+  --forest-700: 35 99 69;   /* #236345 hover */
+  --forest-600: 45 122 86;  /* #2D7A56 primary */
+  --forest-500: 54 144 102; /* #369066 */
+  --forest-400: 82 183 136; /* #52B788 */
+  --forest-300: 129 208 171;
+  --forest-200: 183 228 205;
+  --forest-100: 22 50 37;
+  --forest-50:  17 39 29;
+
+  --topbar-bg: #0F0D0C;
+  --topbar-fg: #F2ECE4;
+  --topbar-muted: #A59B90;
+  --topbar-border: #2E2925;
+  --accent: #2D7A56;
+  --accent-hover: #236345;
+}
+
 @layer base {
   body {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    font-family: 'Cairo', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: rgb(var(--warm-900));
+    color: rgb(var(--warm-100));
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .font-mono {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* Custom Scrollbar */
+/* Light-mode readability bridge for legacy dark-only child components:
+   Ensures plain headings/inputs using text-white stay deep espresso ink on warm light surfaces,
+   while preserving white text inside colored buttons, badges, and the dark topbar. */
+html:not(.dark) main .text-white:not(button):not([class*="bg-emerald"]):not([class*="bg-amber"]):not([class*="bg-cyan"]):not([class*="bg-blue"]):not([class*="bg-rose"]):not([class*="bg-red"]):not([class*="bg-indigo"]):not([class*="bg-purple"]):not([class*="bg-teal"]):not([class*="bg-green"]) {
+  color: #1F1A17;
+}
+html:not(.dark) main button.text-white[class*="bg-slate-"],
+html:not(.dark) main input.text-white,
+html:not(.dark) main select.text-white,
+html:not(.dark) main textarea.text-white {
+  color: #1F1A17;
+}
+
+/* Subtle warm scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
+  background: rgb(var(--warm-950));
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(51, 65, 85, 0.8);
-  border-radius: 4px;
+  background: rgb(var(--warm-600));
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(71, 85, 105, 1);
+  background: rgb(var(--warm-500));
 }
 
 /* Hide scrollbar utility */
@@ -49,7 +147,6 @@
     print-color-adjust: exact !important;
   }
 
-  /* Hide app navigation and controls when printing */
   header,
   nav,
   footer,
@@ -61,7 +158,6 @@
     display: block !important;
   }
 
-  /* Make containers fit A4 */
   main {
     padding: 0 !important;
     margin: 0 !important;
@@ -101,4 +197,3 @@
     page-break-inside: avoid;
   }
 }
-
