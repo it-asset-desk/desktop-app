@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import appLogo from '../../assets/logo.png';
+import appLogo from '../../assets/logo.svg';
 import { Loader2, Server, Database } from 'lucide-react';
 
 interface LoadingContextType {

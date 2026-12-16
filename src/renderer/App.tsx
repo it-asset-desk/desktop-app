@@ -27,7 +27,7 @@ import {
   Moon,
 } from 'lucide-react';
 import { renderLabelToCanvas, canvasToZPL } from './utils/labelCanvasRenderer';
-import appLogo from './assets/logo.png';
+import appLogo from './assets/logo.svg';
 
 const MainAppContent: React.FC = () => {
   const { showError, showSuccess } = useAlert();
@@ -220,8 +220,8 @@ const MainAppContent: React.FC = () => {
           {/* Brand + Inline Navigation */}
           <div className="flex items-center gap-5 min-w-0 flex-wrap">
             <div className="flex items-center gap-2.5 shrink-0">
-              <div className="w-8 h-8 rounded bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
-                <img src={appLogo} alt="شعار النظام" className="w-full h-full object-contain" />
+              <div className="w-8 h-8 rounded flex items-center justify-center shrink-0 overflow-hidden">
+                <img src={appLogo} alt="عُهدة" className="w-full h-full object-contain" />
               </div>
               <div className="leading-tight">
                 <h1 className="font-bold text-sm text-[#F5EFE6] whitespace-nowrap flex items-center gap-1.5">
