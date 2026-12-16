@@ -36,7 +36,7 @@ export const DeviceIdentityRow: React.FC<DeviceIdentityRowProps> = ({
           onChange={e => onDeviceTypeChange(e.target.value)}
         >
           {deviceTypes.map(t => (
-            <option key={t} value={t.split(' ')[0]}>{t}</option>
+            <option key={t} value={t}>{t}</option>
           ))}
         </select>
       </div>

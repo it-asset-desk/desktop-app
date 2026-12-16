@@ -84,11 +84,10 @@ export const InventoryFiltersBar: React.FC<InventoryFiltersBarProps> = ({
             className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
           >
             <option value="ALL">جميع الأنواع</option>
-            <option value="PC">كمبيوتر مكتبي (PC)</option>
-            <option value="Laptop">لابتوب (Laptop)</option>
-            <option value="Printer">طابعة (Printer)</option>
-            <option value="Switch/Router">شبكة / راوتر</option>
-            <option value="Server">سيرفر (Server)</option>
+            <option value="PC">PC</option>
+            <option value="Laptop">Laptop</option>
+            <option value="Printer">Printer</option>
+            <option value="PC-Share">PC-Share</option>
             <option value="أخرى">أخرى</option>
           </select>
         </div>

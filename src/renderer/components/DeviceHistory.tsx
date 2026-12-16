@@ -15,7 +15,7 @@ interface Props {
   currentUser?: UserAccount;
 }
 
-const DEVICE_TYPES = ['PC', 'Laptop', 'Printer', 'Switch/Router', 'Server', 'أخرى'];
+const DEVICE_TYPES = ['PC', 'Laptop', 'Printer', 'PC-Share', 'أخرى'];
 
 export const DeviceHistory: React.FC<Props> = ({
   devices,

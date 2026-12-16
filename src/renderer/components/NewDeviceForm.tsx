@@ -32,12 +32,11 @@ interface Props {
 }
 
 const DEVICE_TYPES = [
-  'كمبيوتر مكتبي (PC)',
-  'لابتوب (Laptop)',
-  'طابعة (Printer)',
-  'جهاز شبكة (Switch/Router)',
-  'سيرفر (Server)',
-  'أخرى'
+  'PC',
+  'Laptop',
+  'Printer',
+  'PC-Share',
+  'أخرى',
 ];
 
 export const NewDeviceForm: React.FC<Props> = ({
