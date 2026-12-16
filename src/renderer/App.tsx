@@ -224,8 +224,10 @@ const MainAppContent: React.FC = () => {
                 <img src={appLogo} alt="شعار النظام" className="w-full h-full object-contain" />
               </div>
               <div className="leading-tight">
-                <h1 className="font-bold text-sm text-[#F5EFE6] whitespace-nowrap">
-                  إدارة وملصقات صيانة الأجهزة
+                <h1 className="font-bold text-sm text-[#F5EFE6] whitespace-nowrap flex items-center gap-1.5">
+                  <span>عُهدة</span>
+                  <span className="text-[#C9BEB2] font-normal">·</span>
+                  <span className="font-mono text-xs tracking-wide text-[#C9BEB2]">Ohda</span>
                 </h1>
               </div>
             </div>
