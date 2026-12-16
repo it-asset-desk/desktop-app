@@ -120,9 +120,8 @@ export const UsersTab: React.FC<Props> = ({ currentUser }) => {
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
       {/* Header */}
-      <div>
-        <h2 className="text-xl font-bold text-white flex items-center gap-2">
-          <span className="w-2.5 h-6 bg-purple-500 rounded-full inline-block"></span>
+      <div className="pb-4 border-b border-slate-700">
+        <h2 className="text-xl font-extrabold text-slate-100">
           إدارة المستخدمين والصلاحيات
         </h2>
         <p className="text-xs text-slate-400 mt-1">
@@ -131,119 +130,123 @@ export const UsersTab: React.FC<Props> = ({ currentUser }) => {
       </div>
 
       {statusMsg && (
-        <div className={`p-4 rounded-xl flex items-center gap-3 text-sm ${
-          statusMsg.type === 'success' ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400' : 'bg-red-500/10 border border-red-500/30 text-red-400'
+        <div className={`p-3.5 rounded-md flex items-center gap-3 text-sm border ${
+          statusMsg.type === 'success' ? 'bg-emerald-950 border-emerald-800 text-emerald-400' : 'bg-red-500/10 border-red-500/30 text-red-500'
         }`}>
-          {statusMsg.type === 'success' ? <CheckCircle size={18} /> : <AlertCircle size={18} />}
+          {statusMsg.type === 'success' ? <CheckCircle size={17} /> : <AlertCircle size={17} />}
           <span>{statusMsg.text}</span>
         </div>
       )}
 
-      {/* Grid: Create User Form & Permissions Guide */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Create User Card */}
-        <div className="lg:col-span-7 bg-slate-800/80 border border-slate-700/80 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
-          <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
-            <UserPlus size={16} className="text-purple-400" />
+      {/* Symmetrical 50/50 Grid: Create User Form & Permissions Guide */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        {/* Create User Panel */}
+        <div className="bg-slate-800 border border-slate-700 rounded-md p-6 flex flex-col">
+          <h3 className="text-sm font-bold text-slate-100 mb-5 pb-3 border-b border-slate-700 flex items-center gap-2">
+            <UserPlus size={16} className="text-emerald-600" />
             <span>إضافة مستخدم جديد</span>
           </h3>
 
-          <form onSubmit={handleAddUser} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">اسم المستخدم (للدخول)</label>
-                <input
-                  type="text"
-                  dir="ltr"
-                  placeholder="مثال: waleed"
-                  className="w-full h-11 bg-slate-900 border border-slate-700 rounded-xl px-3.5 text-sm text-white focus:outline-none focus:border-purple-500 font-mono"
-                  value={newUsername}
-                  onChange={e => setNewUsername(e.target.value)}
-                />
+          <form onSubmit={handleAddUser} className="flex-1 flex flex-col justify-between gap-5">
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">اسم المستخدم (للدخول)</label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    placeholder="waleed"
+                    className="w-full h-10 bg-slate-900 border border-slate-600 rounded px-3 text-sm text-slate-100 focus:outline-none focus:border-emerald-600 font-mono"
+                    value={newUsername}
+                    onChange={e => setNewUsername(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">الاسم الظاهر / الفني</label>
+                  <input
+                    type="text"
+                    placeholder="مثال: وليد مصطفى"
+                    className="w-full h-10 bg-slate-900 border border-slate-600 rounded px-3 text-sm text-slate-100 focus:outline-none focus:border-emerald-600"
+                    value={newName}
+                    onChange={e => setNewName(e.target.value)}
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">الاسم الظاهر / الفني</label>
-                <input
-                  type="text"
-                  placeholder="مثال: وليد مصطفى"
-                  className="w-full h-11 bg-slate-900 border border-slate-700 rounded-xl px-3.5 text-sm text-white focus:outline-none focus:border-purple-500"
-                  value={newName}
-                  onChange={e => setNewName(e.target.value)}
-                />
-              </div>
-            </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">كلمة المرور</label>
+                  <input
+                    type="password"
+                    dir="ltr"
+                    placeholder="••••••••"
+                    className="w-full h-10 bg-slate-900 border border-slate-600 rounded px-3 text-sm text-slate-100 focus:outline-none focus:border-emerald-600 font-mono"
+                    value={newPassword}
+                    onChange={e => setNewPassword(e.target.value)}
+                  />
+                </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">كلمة المرور</label>
-                <input
-                  type="password"
-                  dir="ltr"
-                  placeholder="••••••••"
-                  className="w-full h-11 bg-slate-900 border border-slate-700 rounded-xl px-3.5 text-sm text-white focus:outline-none focus:border-purple-500 font-mono"
-                  value={newPassword}
-                  onChange={e => setNewPassword(e.target.value)}
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">الصلاحية والمسؤولية</label>
-                <select
-                  className="w-full h-11 bg-slate-900 border border-slate-700 rounded-xl px-3 text-sm text-white focus:outline-none focus:border-purple-500 font-bold"
-                  value={newRole}
-                  onChange={e => setNewRole(e.target.value as 'admin' | 'user')}
-                >
-                  <option value="user">مستخدم عادي (فني تسجيل وطباعة فقط)</option>
-                  <option value="admin">مدير نظام (صلاحيات كاملة وحذف وإعدادات)</option>
-                </select>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">الصلاحية والمسؤولية</label>
+                  <select
+                    className="w-full h-10 bg-slate-900 border border-slate-600 rounded px-3 text-sm text-slate-100 focus:outline-none focus:border-emerald-600 font-semibold"
+                    value={newRole}
+                    onChange={e => setNewRole(e.target.value as 'admin' | 'user')}
+                  >
+                    <option value="user">مستخدم عادي (فني تسجيل وطباعة)</option>
+                    <option value="admin">مدير نظام (صلاحيات كاملة)</option>
+                  </select>
+                </div>
               </div>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-11 mt-2 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-purple-900/30 transition-all text-sm disabled:opacity-50"
+              className="w-full h-10 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded flex items-center justify-center gap-2 transition-colors text-sm disabled:opacity-50 cursor-pointer"
             >
               <UserPlus size={16} />
-              <span>{loading ? 'جارٍ الحفظ...' : 'إنشاء المستخدم الآن'}</span>
+              <span>{loading ? 'جارٍ الحفظ...' : 'إنشاء المستخدم'}</span>
             </button>
           </form>
         </div>
 
-        {/* Roles explanation card */}
-        <div className="lg:col-span-5 bg-slate-800/50 border border-slate-700/60 rounded-2xl p-6 space-y-4 text-xs">
-          <h3 className="font-bold text-white text-sm flex items-center gap-2">
-            <Shield size={16} className="text-cyan-400" />
-            <span>جدول الفروق بين الصلاحيات</span>
+        {/* Permissions Comparison Panel */}
+        <div className="bg-slate-800 border border-slate-700 rounded-md p-6 flex flex-col justify-between gap-4 text-xs">
+          <h3 className="font-bold text-slate-100 text-sm pb-3 border-b border-slate-700 flex items-center gap-2">
+            <Shield size={16} className="text-emerald-600" />
+            <span>الفروق بين الصلاحيات</span>
           </h3>
 
-          <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1.5">
-            <div className="font-bold text-amber-400 flex items-center gap-1.5">
-              <ShieldAlert size={14} />
-              <span>مدير نظام (Admin):</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
+            <div className="p-3.5 rounded bg-slate-900/70 border border-slate-700 space-y-2">
+              <div className="font-bold text-slate-100 flex items-center gap-1.5 pb-1.5 border-b border-slate-700">
+                <ShieldAlert size={14} className="text-emerald-600" />
+                <span>مدير نظام (Admin)</span>
+              </div>
+              <ul className="list-disc list-inside text-slate-300 space-y-1 text-[11.5px] leading-relaxed">
+                <li>تسجيل الأجهزة وطباعة الملصقات.</li>
+                <li>البحث وتصدير تقارير الإكسيل.</li>
+                <li>حذف الأجهزة من السجل.</li>
+                <li>تعديل إعدادات الطابعة والمنظومة.</li>
+                <li>إدارة المستخدمين وكلمات السر.</li>
+              </ul>
             </div>
-            <ul className="list-disc list-inside text-slate-300 space-y-0.5 text-[11px]">
-              <li>تسجيل الأجهزة وطباعة الملصقات والباركود.</li>
-              <li>البحث في السجل وتصدير تقارير الإكسيل.</li>
-              <li><strong className="text-white">حذف الأجهزة من السجل.</strong></li>
-              <li><strong className="text-white">تعديل إعدادات الطابعة والمنظومة.</strong></li>
-              <li><strong className="text-white">إدارة وحذف وإضافة المستخدمين وتغيير كلمات السر.</strong></li>
-            </ul>
-          </div>
 
-          <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 space-y-1.5">
-            <div className="font-bold text-cyan-400 flex items-center gap-1.5">
-              <ShieldCheck size={14} />
-              <span>مستخدم عادي (User):</span>
+            <div className="p-3.5 rounded bg-slate-900/70 border border-slate-700 space-y-2">
+              <div className="font-bold text-slate-100 flex items-center gap-1.5 pb-1.5 border-b border-slate-700">
+                <ShieldCheck size={14} className="text-slate-400" />
+                <span>مستخدم عادي (User)</span>
+              </div>
+              <ul className="list-disc list-inside text-slate-300 space-y-1 text-[11.5px] leading-relaxed">
+                <li>تسجيل أجهزة الصيانة وطباعة الملصقات.</li>
+                <li>استعراض السجل وإعادة الطباعة.</li>
+                <li>تصدير تقارير الإكسيل والبحث.</li>
+                <li className="text-rose-500 font-semibold">لا يمكنه حذف الأجهزة.</li>
+                <li className="text-rose-500 font-semibold">لا يمكنه تعديل الإعدادات أو المستخدمين.</li>
+              </ul>
             </div>
-            <ul className="list-disc list-inside text-slate-300 space-y-0.5 text-[11px]">
-              <li>تسجيل أجهزة الصيانة وطباعة الملصقات.</li>
-              <li>استعراض سجل الأجهزة وإعادة طباعة الباركود.</li>
-              <li>تصدير تقارير الإكسيل والبحث بالسكانر.</li>
-              <li><span className="text-red-400 font-bold">لا يمكنه حذف أي جهاز من السجل.</span></li>
-              <li><span className="text-red-400 font-bold">لا يمكنه تعديل إعدادات الطابعة أو المستخدمين.</span></li>
-            </ul>
           </div>
         </div>
       </div>
